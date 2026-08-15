@@ -26,8 +26,11 @@ jobs:
       - name: Mask workers.dev URLs
         run: echo "::add-mask::${{ secrets.WORKER_SUBDOMAIN }}"
 
-      - name: Deploy worker
-        run: npm run deploy
+      - name: Deploy to Cloudflare Workers
+        run: |
+          COMMIT_MESSAGE=$(git log -1 --pretty=%s)
+          npx wrangler deploy \
+            --message "${COMMIT_MESSAGE}"
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
