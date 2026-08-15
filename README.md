@@ -23,17 +23,29 @@
 npm install
 ```
 
-### Add secrets
+### Required secrets and vars
 
-For local development and production, add your credentials via Wrangler:
+For local development and production, set these required Worker secrets:
 
 ```bash
 wrangler secret put SECRET_KEY        # Must be the same as zplex-api
 wrangler secret put GOOGLE_DRIVE_CLIENT_EMAIL
 wrangler secret put GOOGLE_DRIVE_CLIENT_ID
-wrangler secret put GOOGLE_DRIVE_PRIVATE_KEY_ID
 wrangler secret put GOOGLE_DRIVE_PRIVATE_KEY_PKCS8 # single line, replace newlines with \n
 ```
+
+Required runtime keys right now:
+
+| Key | Required | Notes |
+|-----|----------|-------|
+| `SECRET_KEY` | Yes | Must match `zplex-api` `SECRET_KEY` for JWT verification. |
+| `GOOGLE_DRIVE_CLIENT_EMAIL` | Yes | Service account email (`iss`). |
+| `GOOGLE_DRIVE_CLIENT_ID` | Yes | Used as JWT `kid` in the OAuth assertion. |
+| `GOOGLE_DRIVE_PRIVATE_KEY_PKCS8` | Yes | PKCS8 private key, single-line escaped (`\\n`). |
+| `ALLOWED_ORIGINS` | No | Comma-separated browser CORS allow-list. If missing/empty, browser CORS is denied. |
+
+`GOOGLE_DRIVE_PRIVATE_KEY_ID` is not currently consumed by the runtime and is therefore
+not required.
 
 CORS is denied by default. To allow cross-origin browser clients, set `ALLOWED_ORIGINS`
 (comma-separated origins) as a Worker var/secret; native clients are unaffected.
@@ -43,6 +55,8 @@ CORS is denied by default. To allow cross-origin browser clients, set `ALLOWED_O
 ```bash
 npx wrangler kv namespace create zplex
 ```
+
+This Worker requires a KV namespace binding named `zplex` (see `wrangler.jsonc`).
 
 ### Run locally
 
