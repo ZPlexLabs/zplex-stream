@@ -2,15 +2,15 @@
 import jwt from "jsonwebtoken";
 import type { Token } from "../types/token";
 
-export function verifyJWT(token: string, secretKey: string): Token {
+export function verifyJWT(token: string, secretKey: string, expectedFileId: string): Token {
     try {
         const payload = jwt.verify(token, secretKey, { algorithms: ["HS256"] }) as Token;
 
-        if (payload.tokenType !== "access") {
-            throw new Error("Invalid token type");
+        if (payload.grantType !== "stream") {
+            throw new Error("Invalid grant type");
         }
-        if (!payload.capabilities.includes(2)) {
-            throw new Error("Insufficient capabilities");
+        if (payload.fileId !== expectedFileId) {
+            throw new Error("Grant file does not match request");
         }
 
         return payload;

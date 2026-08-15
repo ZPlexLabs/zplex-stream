@@ -5,7 +5,8 @@ import type { Env } from "../types/env";
 
 export const streamRouter = new Hono<{ Bindings: Env }>();
 
-streamRouter.use("/api/stream/*", (c, next) => authMiddleware(c.env.SECRET_KEY)(c, next));
+streamRouter.use("/api/stream/:fileId", (c, next) =>
+    authMiddleware(c.env.SECRET_KEY, c.req.param("fileId"))(c, next));
 
 streamRouter.get("/api/stream/:fileId", async (c) => {
     const fileId = c.req.param("fileId");

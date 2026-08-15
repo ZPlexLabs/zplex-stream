@@ -1,10 +1,7 @@
 export interface Token {
-    firstName: string;
-    lastName: string;
     username: string;
-    capabilities: number[];
-    isAdult: boolean;
-    tokenType: string;
+    fileId: string;
+    grantType: string;
     iss: string;
     iat: number;
     exp: number;

@@ -63,11 +63,13 @@ npm run deploy
 ```http
 GET /stream/:fileId HTTP/1.1
 Host: your-worker-domain
-Authorization: Bearer <JWT_TOKEN>
+Authorization: Bearer <STREAM_GRANT>
 Range: bytes=0-1023
 ```
 
-* **Authorization**: JWT issued by [`zplex-api`](https://github.com/ZPlexLabs/zplex-api) 🔑
+* **Authorization**: short-lived stream grant from `GET /api/stream/grant/{fileId}` on
+	[`zplex-api`](https://github.com/ZPlexLabs/zplex-api); the grant must contain the requested
+	`fileId` and expires after approximately two minutes 🔑
 * **Range**: optional; allows partial content requests for video seeking ⏩
 
 ---
