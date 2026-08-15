@@ -66,3 +66,20 @@ Range: bytes=0-1023
 
 * **Authorization**: JWT issued by [`zplex-api`](https://github.com/ZPlexLabs/zplex-api) 🔑
 * **Range**: optional; allows partial content requests for video seeking ⏩
+
+---
+
+## Tech stack & dependencies 📦
+
+Runtime: **Cloudflare Workers** (workerd). Framework: **Hono**. Language: **TypeScript**.
+
+| Package | Version | Notes |
+|---------|---------|-------|
+| `hono` | ^4.13.2 | HTTP router/framework |
+| `jsonwebtoken` | ^9.0.3 | JWT verification (shared `SECRET_KEY` with zplex-api) |
+| `typescript` (dev) | ^7.0.2 | Native TypeScript compiler (v7); typechecks clean |
+| `wrangler` (dev) | ^4.123.0 | Cloudflare Workers CLI / bundler |
+| `@types/node` (dev) | ^26.2.0 | Node type definitions |
+
+Build gate (no tests in this project): `npx tsc --noEmit` for typecheck, and
+`npx wrangler deploy --dry-run` for the bundle check.
