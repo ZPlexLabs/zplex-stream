@@ -35,6 +35,9 @@ wrangler secret put GOOGLE_DRIVE_PRIVATE_KEY_ID
 wrangler secret put GOOGLE_DRIVE_PRIVATE_KEY_PKCS8 # single line, replace newlines with \n
 ```
 
+CORS is denied by default. To allow cross-origin browser clients, set `ALLOWED_ORIGINS`
+(comma-separated origins) as a Worker var/secret; native clients are unaffected.
+
 ### Setup Workers KV
 
 ```bash
