@@ -38,7 +38,8 @@ Required runtime keys right now:
 
 | Key | Required | Notes |
 |-----|----------|-------|
-| `SECRET_KEY` | Yes | Must match `zplex-api` `SECRET_KEY` for JWT verification. |
+| `STREAM_GRANT_SECRET` | Recommended | Dedicated HS256 key (at least 32 bytes). Set only when `zplex-api` signs stream grants with the same key. |
+| `SECRET_KEY` | Legacy only | Must match `zplex-api` `SECRET_KEY`. Used only if `STREAM_GRANT_SECRET` is unset. Remove after the coordinated cutover. |
 | `GOOGLE_DRIVE_CLIENT_EMAIL` | Yes | Service account email (`iss`). |
 | `GOOGLE_DRIVE_CLIENT_ID` | Yes | Used as JWT `kid` in the OAuth assertion. |
 | `GOOGLE_DRIVE_PRIVATE_KEY_PKCS8` | Yes | PKCS8 private key, single-line escaped (`\\n`). |
@@ -83,7 +84,7 @@ Range: bytes=0-1023
 
 * **Authorization**: short-lived stream grant from `GET /api/stream/grant/{fileId}` on
 	[`zplex-api`](https://github.com/ZPlexLabs/zplex-api); the grant must contain the requested
-	`fileId` and expires after approximately two minutes 🔑
+	`fileId`, be issued by `zplex-api`, and expire after approximately two minutes 🔑
 * **Range**: optional; allows partial content requests for video seeking ⏩
 
 ---

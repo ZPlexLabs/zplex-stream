@@ -1,5 +1,6 @@
 export interface Env {
-    SECRET_KEY: string;
+    SECRET_KEY?: string;
+    STREAM_GRANT_SECRET?: string;
     ALLOWED_ORIGINS?: string;
     GOOGLE_DRIVE_CLIENT_EMAIL: string;
     GOOGLE_DRIVE_CLIENT_ID: string;

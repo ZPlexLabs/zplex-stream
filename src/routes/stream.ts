@@ -1,14 +1,10 @@
 import { Hono } from "hono";
 import { GoogleDrive } from "../lib/googleDrive";
-import { authMiddleware } from "../middleware/auth";
-import type { Env } from "../types/env";
+import { authMiddleware, type StreamEnv } from "../middleware/auth";
 
-export const streamRouter = new Hono<{ Bindings: Env }>();
+export const streamRouter = new Hono<StreamEnv>();
 
-streamRouter.use("/api/stream/:fileId", (c, next) =>
-    authMiddleware(c.env.SECRET_KEY, c.req.param("fileId"))(c, next));
-
-streamRouter.get("/api/stream/:fileId", async (c) => {
+streamRouter.get("/api/stream/:fileId", authMiddleware, async (c) => {
     const fileId = c.req.param("fileId");
     const range = c.req.header("range") ?? undefined;
     const drive = new GoogleDrive(c.env);
@@ -19,7 +15,7 @@ streamRouter.get("/api/stream/:fileId", async (c) => {
             status: res.status,
             headers: res.headers,
         });
-    } catch (err: any) {
+     } catch (err: any) {
         return c.json(
             {
                 message: "An error occurred",
