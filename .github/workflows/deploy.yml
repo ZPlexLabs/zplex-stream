@@ -4,27 +4,49 @@ on:
   push:
     branches:
       - main
+  pull_request:
   workflow_dispatch:
 
 jobs:
-  deploy:
+  verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 10
+    permissions:
+      contents: read
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v5
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v5
         with:
-          node-version: "latest"
+          node-version: "24"
+          cache: "npm"
+      - run: npm ci
+      - run: npm run cf-typegen -- --check
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run deploy -- --dry-run
+
+  deploy:
+    needs: verify
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v5
+        with:
+          node-version: "24"
           cache: "npm"
 
       - name: Install dependencies
         run: npm ci
 
       - name: Mask workers.dev URLs
-        run: echo "::add-mask::${{ secrets.WORKER_SUBDOMAIN }}"
+        if: env.WORKER_SUBDOMAIN != ''
+        run: echo "::add-mask::${WORKER_SUBDOMAIN}"
+        env:
+          WORKER_SUBDOMAIN: ${{ secrets.WORKER_SUBDOMAIN }}
 
       - name: Deploy to Cloudflare Workers
         run: |

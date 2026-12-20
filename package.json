@@ -6,13 +6,17 @@
     "deploy": "wrangler deploy",
     "dev": "wrangler dev",
     "start": "wrangler dev",
-    "cf-typegen": "wrangler types"
+    "cf-typegen": "wrangler types",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
   },
   "dependencies": {
     "hono": "^4.13.2"
   },
   "devDependencies": {
+    "@cloudflare/vitest-plugin": "^1.13.0",
     "typescript": "^7.0.2",
+    "vitest": "^4.1.12",
     "wrangler": "^4.123.0"
   }
 }

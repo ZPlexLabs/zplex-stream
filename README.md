@@ -55,6 +55,8 @@ the same files. The worker tries each account in order only when Drive reports
 `userRateLimitExceeded`. File-wide quotas, generic rate limits, and permission errors
 do not trigger failover. With no fallback secret, the worker uses only the primary account.
 
+### Browser origins
+
 CORS is denied by default. To allow cross-origin browser clients, set `ALLOWED_ORIGINS`
 (comma-separated origins) as a Worker var/secret; native clients are unaffected.
 
@@ -111,5 +113,12 @@ Runtime: **Cloudflare Workers** (workerd). Framework: **Hono**. Language: **Type
 | `typescript` (dev) | ^7.0.2 | Native TypeScript compiler (v7); typechecks clean |
 | `wrangler` (dev) | ^4.123.0 | Cloudflare Workers CLI / bundler |
 
-Build gate (no tests in this project): `npx tsc --noEmit` for typecheck, and
-`npx wrangler deploy --dry-run` for the bundle check.
+Use Node.js 24 (as in CI). Run `npm run typecheck`, `npm test`, and
+`npm run deploy -- --dry-run` before submitting changes.
+Run `npm run cf-typegen` after editing Worker bindings, without local secret files present,
+so the checked-in types reflect the shared configuration. CI runs these checks before deploying
+from `main`.
+
+`GET /health` checks that the worker is running; it does not contact Google.
+Worker logs record response status, time to response headers, and reported content length
+when known, not tokens, user identities, or bytes actually delivered.

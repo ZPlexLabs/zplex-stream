@@ -19,16 +19,17 @@
 			"es2022"
 		],
 		"types": [
-			"./worker-configuration.d.ts"
+			"./worker-configuration.d.ts",
+			"@cloudflare/vitest-plugin/types"
 		]
 	},
 	"exclude": [
 		"node_modules",
-		"dist",
-		"tests"
+		"dist"
 	],
 	"include": [
 		"src",
+		"tests",
 		"worker-configuration.d.ts"
 	]
 }

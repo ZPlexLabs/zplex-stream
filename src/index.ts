@@ -5,6 +5,11 @@ import type { Env } from "./types/env";
 
 const app = new Hono<{ Bindings: Env }>();
 
+app.onError((_err, c) => {
+    console.error({ event: "worker_request_failed", method: c.req.method });
+    return c.json({ message: "An internal error occurred" }, 500);
+});
+
 app.use("*", (c, next) => {
     const allowed = (c.env.ALLOWED_ORIGINS ?? "")
         .split(",")
@@ -16,6 +21,7 @@ app.use("*", (c, next) => {
     })(c, next);
 });
 
+app.get("/health", (c) => c.json({ status: "ok" }));
 app.route("/", streamRouter);
 
 export default app;

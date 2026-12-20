@@ -18,7 +18,17 @@ const driveErrors = {
     502: "Streaming service is temporarily unavailable",
 } as const;
 
-streamRouter.get("/api/stream/:fileId", authMiddleware, async (c) => {
+streamRouter.get("/api/stream/:fileId", async (c, next) => {
+    const start = Date.now();
+    await next();
+    const contentLength = c.res.headers.get("Content-Length");
+    console.info({
+        event: "stream_response",
+        status: c.res.status,
+        durationMs: Date.now() - start,
+        contentLength: contentLength === null ? undefined : Number(contentLength),
+    });
+}, authMiddleware, async (c) => {
     const fileId = c.req.param("fileId");
     const { username } = c.get("user");
     const userLimit = await c.env.STREAM_USER_LIMIT.limit({ key: username });
@@ -35,7 +45,7 @@ streamRouter.get("/api/stream/:fileId", authMiddleware, async (c) => {
     try {
         res = await drive.getFileStream(fileId, range);
     } catch {
-        console.error({ event: "drive_stream_failed", fileId });
+        console.error({ event: "drive_stream_failed" });
         return c.json({ message: driveErrors[502] }, 502);
     }
 
@@ -43,7 +53,7 @@ streamRouter.get("/api/stream/:fileId", authMiddleware, async (c) => {
         await res.body?.cancel();
         const status = res.status === 400 || res.status === 403 || res.status === 404 ||
             res.status === 416 || res.status === 429 ? res.status : 502;
-        if (status === 502) console.error({ event: "drive_stream_failed", fileId, upstreamStatus: res.status });
+        if (status === 502) console.error({ event: "drive_stream_failed", upstreamStatus: res.status });
         const contentRange = res.headers.get("Content-Range");
         const retryAfter = res.headers.get("Retry-After");
         if (status === 416 && contentRange && /^bytes \*\/\d+$/.test(contentRange)) {
