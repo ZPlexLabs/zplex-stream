@@ -75,7 +75,7 @@ npm run deploy
 ## Usage 📡
 
 ```http
-GET /stream/:fileId HTTP/1.1
+GET /api/stream/:fileId HTTP/1.1
 Host: your-worker-domain
 Authorization: Bearer <STREAM_GRANT>
 Range: bytes=0-1023
