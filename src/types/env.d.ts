@@ -5,4 +5,5 @@ export interface Env {
     ALLOWED_ORIGINS?: string;
     GOOGLE_DRIVE_CLIENT_EMAIL: string;
     GOOGLE_DRIVE_PRIVATE_KEY_PKCS8: string;
+    GOOGLE_DRIVE_FALLBACK_ACCOUNTS?: string;
 }

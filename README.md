@@ -47,6 +47,14 @@ Required runtime keys right now:
 Google OAuth assertions omit the optional `kid` header. Neither `GOOGLE_DRIVE_CLIENT_ID`
 nor `GOOGLE_DRIVE_PRIVATE_KEY_ID` is required.
 
+### Optional Drive account failover
+
+Set the `GOOGLE_DRIVE_FALLBACK_ACCOUNTS` secret to a JSON array of objects with
+`clientEmail` and `privateKey` fields. Use PKCS8 keys and grant each account access to
+the same files. The worker tries each account in order only when Drive reports
+`userRateLimitExceeded`. File-wide quotas, generic rate limits, and permission errors
+do not trigger failover. With no fallback secret, the worker uses only the primary account.
+
 CORS is denied by default. To allow cross-origin browser clients, set `ALLOWED_ORIGINS`
 (comma-separated origins) as a Worker var/secret; native clients are unaffected.
 
