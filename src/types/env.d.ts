@@ -1,5 +1,4 @@
-export interface Env {
-    zplex: KVNamespace;
+export interface Env extends Cloudflare.Env {
     SECRET_KEY?: string;
     STREAM_GRANT_SECRET?: string;
     ALLOWED_ORIGINS?: string;

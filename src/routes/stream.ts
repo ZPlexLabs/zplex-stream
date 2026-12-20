@@ -20,6 +20,14 @@ const driveErrors = {
 
 streamRouter.get("/api/stream/:fileId", authMiddleware, async (c) => {
     const fileId = c.req.param("fileId");
+    const { username } = c.get("user");
+    const userLimit = await c.env.STREAM_USER_LIMIT.limit({ key: username });
+    if (!userLimit.success ||
+        !(await c.env.STREAM_USER_FILE_LIMIT.limit({ key: JSON.stringify([username, fileId]) })).success) {
+        c.header("Retry-After", "60");
+        return c.json({ message: "Too many stream requests" }, 429);
+    }
+
     const range = c.req.header("range") ?? undefined;
     const drive = new GoogleDrive(c.env);
 
