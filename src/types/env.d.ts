@@ -1,4 +1,5 @@
 export interface Env {
+    zplex: KVNamespace;
     SECRET_KEY?: string;
     STREAM_GRANT_SECRET?: string;
     ALLOWED_ORIGINS?: string;

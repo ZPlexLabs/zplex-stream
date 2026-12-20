@@ -11,7 +11,8 @@
 * **Supports HTTP Range requests** for smooth video playback ⏯️
 * Lightweight, fast, and production-ready ⚡
 * No sensitive credentials are ever exposed to the client 🔒
-* **Workers KV caching** of Google access tokens for efficiency  
+* Google access tokens are cached in Worker memory and KV until expiry. If Drive rejects
+  a token, the worker refreshes it and retries once.
 
 ---
 
