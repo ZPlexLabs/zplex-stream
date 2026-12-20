@@ -6,7 +6,7 @@
 
 ## Features ✨
 
-* Stream Google Drive files **securely** to clients 🛡️
+* Stream Google Drive files **securely** to clients, including Shared Drive files the service account can access 🛡️
 * Authenticate users via JWT issued by [`zplex-api`](https://github.com/ZPlexLabs/zplex-api) 🔑 (Users must have 'Stream' capability)
 * **Supports HTTP Range requests** for smooth video playback ⏯️
 * Lightweight, fast, and production-ready ⚡

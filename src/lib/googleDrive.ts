@@ -69,7 +69,10 @@ export class GoogleDrive {
         const headers: Record<string, string> = { Authorization: `Bearer ${accessToken}` };
         if (range) headers.Range = range;
 
-        return fetch(`https://www.googleapis.com/drive/v3/files/${fileId}?alt=media`, {
+        const url = new URL(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileId)}`);
+        url.searchParams.set("alt", "media");
+        url.searchParams.set("supportsAllDrives", "true");
+        return fetch(url, {
             headers,
         });
     }
