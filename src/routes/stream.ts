@@ -4,24 +4,53 @@ import { authMiddleware, type StreamEnv } from "../middleware/auth";
 
 export const streamRouter = new Hono<StreamEnv>();
 
+const mediaHeaders = [
+    "Accept-Ranges", "Content-Encoding", "Content-Length", "Content-Range",
+    "Content-Type", "ETag", "Last-Modified",
+];
+
+const driveErrors = {
+    400: "Invalid stream request",
+    403: "File is not accessible",
+    404: "File not found",
+    416: "Requested range is not satisfiable",
+    429: "Streaming service is rate limited",
+    502: "Streaming service is temporarily unavailable",
+} as const;
+
 streamRouter.get("/api/stream/:fileId", authMiddleware, async (c) => {
     const fileId = c.req.param("fileId");
     const range = c.req.header("range") ?? undefined;
     const drive = new GoogleDrive(c.env);
 
+    let res: Response;
     try {
-        const res = await drive.getFileStream(fileId, range);
-        return new Response(res.body, {
-            status: res.status,
-            headers: res.headers,
-        });
-     } catch (err: any) {
-        return c.json(
-            {
-                message: "An error occurred",
-                details: err.message
-            },
-            500
-        );
+        res = await drive.getFileStream(fileId, range);
+    } catch {
+        console.error({ event: "drive_stream_failed", fileId });
+        return c.json({ message: driveErrors[502] }, 502);
     }
+
+    if (res.status !== 200 && res.status !== 206) {
+        await res.body?.cancel();
+        const status = res.status === 400 || res.status === 403 || res.status === 404 ||
+            res.status === 416 || res.status === 429 ? res.status : 502;
+        if (status === 502) console.error({ event: "drive_stream_failed", fileId, upstreamStatus: res.status });
+        const contentRange = res.headers.get("Content-Range");
+        const retryAfter = res.headers.get("Retry-After");
+        if (status === 416 && contentRange && /^bytes \*\/\d+$/.test(contentRange)) {
+            c.header("Content-Range", contentRange);
+        }
+        if (status === 429 && retryAfter && /^\d+$/.test(retryAfter)) {
+            c.header("Retry-After", retryAfter);
+        }
+        return c.json({ message: driveErrors[status] }, status);
+    }
+
+    const headers = new Headers({ "Cache-Control": "private, no-store" });
+    for (const name of mediaHeaders) {
+        const value = res.headers.get(name);
+        if (value !== null) headers.set(name, value);
+    }
+    return new Response(res.body, { status: res.status, headers });
 });

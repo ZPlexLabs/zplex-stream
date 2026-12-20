@@ -86,6 +86,8 @@ Range: bytes=0-1023
 	[`zplex-api`](https://github.com/ZPlexLabs/zplex-api); the grant must contain the requested
 	`fileId`, be issued by `zplex-api`, and expire after approximately two minutes 🔑
 * **Range**: optional; allows partial content requests for video seeking ⏩
+* Upstream failures return a short error message, not Google's response body. A `401`
+  means the stream grant was rejected; a rejected service-account token is not a client auth error.
 
 ---
 
