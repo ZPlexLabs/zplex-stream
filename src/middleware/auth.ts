@@ -21,7 +21,7 @@ export const authMiddleware = createMiddleware<StreamEnv>(async (c, next) => {
     }
 
     try {
-        c.set("user", verifyJWT(auth.slice(7), secret, fileId));
+        c.set("user", await verifyJWT(auth.slice(7), secret, fileId));
     } catch {
         return c.json({ message: "Unauthorized", details: "Missing or invalid JWT" }, 401);
     }

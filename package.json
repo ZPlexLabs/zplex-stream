@@ -9,13 +9,9 @@
     "cf-typegen": "wrangler types"
   },
   "dependencies": {
-    "hono": "^4.13.2",
-    "jsonwebtoken": "^9.0.3"
+    "hono": "^4.13.2"
   },
   "devDependencies": {
-    "@types/node": "^26.2.0",
-    "@types/service-worker-mock": "^2.0.4",
-    "@types/jsonwebtoken": "^9.0.10",
     "typescript": "^7.0.2",
     "wrangler": "^4.123.0"
   }

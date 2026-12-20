@@ -31,7 +31,6 @@ For local development and production, set these required Worker secrets:
 ```bash
 wrangler secret put SECRET_KEY        # Must be the same as zplex-api
 wrangler secret put GOOGLE_DRIVE_CLIENT_EMAIL
-wrangler secret put GOOGLE_DRIVE_CLIENT_ID
 wrangler secret put GOOGLE_DRIVE_PRIVATE_KEY_PKCS8 # single line, replace newlines with \n
 ```
 
@@ -42,12 +41,11 @@ Required runtime keys right now:
 | `STREAM_GRANT_SECRET` | Recommended | Dedicated HS256 key (at least 32 bytes). Set only when `zplex-api` signs stream grants with the same key. |
 | `SECRET_KEY` | Legacy only | Must match `zplex-api` `SECRET_KEY`. Used only if `STREAM_GRANT_SECRET` is unset. Remove after the coordinated cutover. |
 | `GOOGLE_DRIVE_CLIENT_EMAIL` | Yes | Service account email (`iss`). |
-| `GOOGLE_DRIVE_CLIENT_ID` | Yes | Used as JWT `kid` in the OAuth assertion. |
 | `GOOGLE_DRIVE_PRIVATE_KEY_PKCS8` | Yes | PKCS8 private key, single-line escaped (`\\n`). |
 | `ALLOWED_ORIGINS` | No | Comma-separated browser CORS allow-list. If missing/empty, browser CORS is denied. |
 
-`GOOGLE_DRIVE_PRIVATE_KEY_ID` is not currently consumed by the runtime and is therefore
-not required.
+Google OAuth assertions omit the optional `kid` header. Neither `GOOGLE_DRIVE_CLIENT_ID`
+nor `GOOGLE_DRIVE_PRIVATE_KEY_ID` is required.
 
 CORS is denied by default. To allow cross-origin browser clients, set `ALLOWED_ORIGINS`
 (comma-separated origins) as a Worker var/secret; native clients are unaffected.
@@ -99,10 +97,8 @@ Runtime: **Cloudflare Workers** (workerd). Framework: **Hono**. Language: **Type
 | Package | Version | Notes |
 |---------|---------|-------|
 | `hono` | ^4.13.2 | HTTP router/framework |
-| `jsonwebtoken` | ^9.0.3 | JWT verification (shared `SECRET_KEY` with zplex-api) |
 | `typescript` (dev) | ^7.0.2 | Native TypeScript compiler (v7); typechecks clean |
 | `wrangler` (dev) | ^4.123.0 | Cloudflare Workers CLI / bundler |
-| `@types/node` (dev) | ^26.2.0 | Node type definitions |
 
 Build gate (no tests in this project): `npx tsc --noEmit` for typecheck, and
 `npx wrangler deploy --dry-run` for the bundle check.

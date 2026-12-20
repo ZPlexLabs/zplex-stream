@@ -1,9 +1,8 @@
-// src/lib/jwt.ts
-import jwt from "jsonwebtoken";
+import { verify } from "hono/jwt";
 import type { Token } from "../types/token";
 
-export function verifyJWT(token: string, secretKey: string, expectedFileId: string): Token {
-    const payload = jwt.verify(token, secretKey, { algorithms: ["HS256"], issuer: "zplex-api" });
+export async function verifyJWT(token: string, secretKey: string, expectedFileId: string): Promise<Token> {
+    const payload = await verify(token, secretKey, "HS256");
 
     if (typeof payload !== "object" || payload.iss !== "zplex-api" ||
         payload.grantType !== "stream" || payload.fileId !== expectedFileId ||

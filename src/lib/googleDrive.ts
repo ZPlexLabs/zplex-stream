@@ -1,4 +1,4 @@
-import jwt from "jsonwebtoken";
+import { sign } from "hono/jwt";
 import type { GoogleToken } from "../types/GoogleToken";
 import type { Env } from "../types/env";
 
@@ -28,11 +28,7 @@ export class GoogleDrive {
             iat: now,
         };
 
-        const jwtToken = jwt.sign(payload, this.getPrivateKey(), {
-            algorithm: "RS256",
-            keyid: this.env.GOOGLE_DRIVE_CLIENT_ID,
-            header: { typ: "JWT", alg: "RS256" },
-        });
+        const jwtToken = await sign(payload, this.getPrivateKey(), "RS256");
 
         const res = await fetch("https://oauth2.googleapis.com/token", {
             method: "POST",
