@@ -103,12 +103,30 @@ Range: bytes=0-1023
 * Upstream failures return a short error message, not Google's response body. A `401`
   means the stream grant was rejected; a rejected service-account token is not a client auth error.
 
-Downloads use `GET /api/download/:fileId` with a download grant in the Authorization
-header. Playback grants are rejected on that route, and download grants are rejected
-on the playback route. Both routes use the same per-user and per-file rate limits and
-forward Range requests. Download grants require the matching API implementation
-([zplex-api#53](https://github.com/ZPlexLabs/zplex-api/issues/53)); this Worker change
-alone does not enable downloads.
+Downloads use `GET /api/download/:fileId` with a grant from
+`GET /api/download/grant/{fileId}` on the API. Issuance requires both `STREAM` and
+`DOWNLOAD` and access to that file. Playback grants are rejected on the download route,
+and download grants are rejected on the playback route. Both routes forward ranges and
+use the same per-user and per-file rate limits. Deploy the matching API and Worker together.
+
+### Renewal and range transfers
+
+The API returns `{url, grant, tokenType, expiresAt}`. Request `url` with
+`Authorization: Bearer <grant>`; do not put grants in URLs. `expiresAt` is UTC and
+applies when a request starts, not when it finishes. If a seek or retry needs a new
+request after the two-minute expiry, ask the API for a new grant of the same type.
+If the Worker rejects a fresh grant, check the route, file ID, and key configuration
+rather than retrying indefinitely. Revoking a session blocks new grants, not an
+already-issued grant before expiry or a transfer the Worker already accepted.
+
+For offline downloads, keep the strong `ETag` from the saved bytes, the full file
+length, and the number of bytes written. To resume, send `Range: bytes=<written>-`
+with a valid download grant. Append only on `206` with a `Content-Range` that starts
+at the saved byte count, matches the expected total length, and has the same strong
+`ETag` and byte representation. A `200`, `416`, changed version or length, or missing
+or unverifiable range/version metadata is not safe to append: discard the partial
+file and restart. `Last-Modified` or file size alone does not establish version identity.
+This controls access to the download route, not copying bytes from a stream; it is not DRM.
 
 ---
 

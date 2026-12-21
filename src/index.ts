@@ -18,6 +18,7 @@ app.use("*", (c, next) => {
     return cors({
         origin: (origin) => (allowed.includes(origin) ? origin : null),
         allowMethods: ["GET", "OPTIONS"],
+        exposeHeaders: ["Accept-Ranges", "Content-Encoding", "Content-Range", "ETag", "Last-Modified", "Retry-After"],
     })(c, next);
 });
 
