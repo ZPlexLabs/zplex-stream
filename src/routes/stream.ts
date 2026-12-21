@@ -18,7 +18,7 @@ const driveErrors = {
     502: "Streaming service is temporarily unavailable",
 } as const;
 
-streamRouter.get("/api/stream/:fileId", async (c, next) => {
+streamRouter.on("GET", ["/api/stream/:fileId", "/api/download/:fileId"], async (c, next) => {
     const start = Date.now();
     await next();
     const contentLength = c.res.headers.get("Content-Length");

@@ -9,6 +9,7 @@
 * Stream Google Drive files **securely** to clients, including Shared Drive files the service account can access 🛡️
 * Authenticate users via JWT issued by [`zplex-api`](https://github.com/ZPlexLabs/zplex-api) 🔑 (Users must have 'Stream' capability)
 * **Supports HTTP Range requests** for smooth video playback ⏯️
+* Supports a separate download route with download-only grants and resumable range requests
 * Lightweight, fast, and production-ready ⚡
 * No sensitive credentials are ever exposed to the client 🔒
 * Google access tokens are cached in Worker memory and KV until expiry. If Drive rejects
@@ -101,6 +102,13 @@ Range: bytes=0-1023
   If either limit is exceeded, the worker returns `429` before contacting Drive.
 * Upstream failures return a short error message, not Google's response body. A `401`
   means the stream grant was rejected; a rejected service-account token is not a client auth error.
+
+Downloads use `GET /api/download/:fileId` with a download grant in the Authorization
+header. Playback grants are rejected on that route, and download grants are rejected
+on the playback route. Both routes use the same per-user and per-file rate limits and
+forward Range requests. Download grants require the matching API implementation
+([zplex-api#53](https://github.com/ZPlexLabs/zplex-api/issues/53)); this Worker change
+alone does not enable downloads.
 
 ---
 
