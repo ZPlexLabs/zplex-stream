@@ -29,7 +29,7 @@ npm install
 For local development and production, set these required Worker secrets:
 
 ```bash
-wrangler secret put SECRET_KEY        # Must be the same as zplex-api
+wrangler secret put STREAM_GRANT_SECRET # Must match zplex-api, and differ from its SECRET_KEY
 wrangler secret put GOOGLE_DRIVE_CLIENT_EMAIL
 wrangler secret put GOOGLE_DRIVE_PRIVATE_KEY_PKCS8 # single line, replace newlines with \n
 ```
@@ -38,14 +38,15 @@ Required runtime keys right now:
 
 | Key | Required | Notes |
 |-----|----------|-------|
-| `STREAM_GRANT_SECRET` | Recommended | Dedicated HS256 key (at least 32 bytes). Set only when `zplex-api` signs stream grants with the same key. |
-| `SECRET_KEY` | Legacy only | Must match `zplex-api` `SECRET_KEY`. Used only if `STREAM_GRANT_SECRET` is unset. Remove after the coordinated cutover. |
+| `STREAM_GRANT_SECRET` | Yes | Dedicated HS256 key (at least 32 UTF-8 bytes), matching `zplex-api` and distinct from its `SECRET_KEY`. Missing or invalid keys fail closed. |
 | `GOOGLE_DRIVE_CLIENT_EMAIL` | Yes | Service account email (`iss`). |
 | `GOOGLE_DRIVE_PRIVATE_KEY_PKCS8` | Yes | PKCS8 private key, single-line escaped (`\\n`). |
 | `ALLOWED_ORIGINS` | No | Comma-separated browser CORS allow-list. If missing/empty, browser CORS is denied. |
 
 Google OAuth assertions omit the optional `kid` header. Neither `GOOGLE_DRIVE_CLIENT_ID`
 nor `GOOGLE_DRIVE_PRIVATE_KEY_ID` is required.
+Configure the dedicated key and deploy the matching API and Worker changes together;
+there is no legacy-key fallback.
 
 ### Optional Drive account failover
 

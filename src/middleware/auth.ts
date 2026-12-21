@@ -14,8 +14,8 @@ export const authMiddleware = createMiddleware<StreamEnv>(async (c, next) => {
     const auth = c.req.header("authorization");
     if (!auth?.startsWith("Bearer ")) return c.text("Unauthorized", 401);
 
-    const secret = c.env.STREAM_GRANT_SECRET ?? c.env.SECRET_KEY;
-    if (!secret || (c.env.STREAM_GRANT_SECRET !== undefined && new TextEncoder().encode(secret).length < 32)) {
+    const secret = c.env.STREAM_GRANT_SECRET;
+    if (!secret || new TextEncoder().encode(secret).length < 32) {
         console.error({ event: "stream_grant_secret_invalid" });
         return c.json({ message: "Streaming service is not configured" }, 500);
     }
