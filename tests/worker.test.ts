@@ -66,9 +66,8 @@ it("rate limits an authenticated user and file before calling Drive", async () =
     vi.stubGlobal("fetch", fetchMock);
     const limit = vi.fn(async () => ({ success: false }));
     const res = await stream(bindings({
-        STREAM_GRANT_SECRET: undefined,
         STREAM_USER_FILE_LIMIT: { limit },
-    }), await grant({}, legacyKey));
+    }));
     expect(res.status).toBe(429);
     expect(res.headers.get("Retry-After")).toBe("60");
     expect(limit).toHaveBeenCalledWith({ key: '["viewer","media_1"]' });
