@@ -143,8 +143,9 @@ Runtime: **Cloudflare Workers** (workerd). Framework: **Hono**. Language: **Type
 Use Node.js 24 (as in CI). Run `npm run typecheck`, `npm test`, and
 `npm run deploy -- --dry-run` before submitting changes.
 Run `npm run cf-typegen` after editing Worker bindings, without local secret files present,
-so the checked-in types reflect the shared configuration. CI runs these checks before deploying
-from `main`.
+so the checked-in types reflect the shared configuration. `.github/workflows/ci.yml` runs these
+checks on pull requests, including Renovate updates. The deployment workflow reuses those checks
+before deploying from `main`; pull requests do not deploy.
 
 `GET /health` checks that the worker is running; it does not contact Google.
 Worker logs record response status, time to response headers, and reported content length
